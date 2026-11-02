@@ -1,0 +1,34 @@
+{
+  "split_policy": {
+    "train": "2022-2023",
+    "validation": "2024",
+    "test": "2025",
+    "method": "chronological calendar-year split; no random shuffling"
+  },
+  "source_rows": 753012,
+  "rows_with_invalid_date_excluded": 0,
+  "rows_outside_2022_2025_excluded": 0,
+  "partitions": {
+    "train": {
+      "rows": 358288,
+      "first_flight_date": "2022-01-01",
+      "last_flight_date": "2023-12-31",
+      "rows_with_delay_label": 358288,
+      "delay_15_plus_rate": 0.19890702451659
+    },
+    "validation": {
+      "rows": 198597,
+      "first_flight_date": "2024-01-01",
+      "last_flight_date": "2024-12-31",
+      "rows_with_delay_label": 198597,
+      "delay_15_plus_rate": 0.17370856558759698
+    },
+    "test": {
+      "rows": 196127,
+      "first_flight_date": "2025-01-01",
+      "last_flight_date": "2025-12-31",
+      "rows_with_delay_label": 196127,
+      "delay_15_plus_rate": 0.2245993667368593
+    }
+  }
+}
