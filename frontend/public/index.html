@@ -3,11 +3,124 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Place Holder</title>
+    <title>DEN Flight Delay Estimator</title>
     <link rel="stylesheet" href="./css/styles.css">
 </head>
 <body>
-    <h1 id="output"></h1>
+    <main class="page">
+        <header class="page-header">
+            <h1>DEN Flight Delay Estimator</h1>
+            <p class="subtitle">Estimate the likelihood that a flight arrives at Denver International Airport (DEN) 15 or more minutes late.</p>
+        </header>
+
+        <section class="scope-banner" role="note" aria-label="Scope note">
+            <strong>Scope note:</strong> This tool estimates delay likelihood from historical flight and weather patterns. It does not look up or verify live flight status.
+        </section>
+
+        <section class="card" aria-labelledby="form-heading">
+            <h2 id="form-heading">Flight Details</h2>
+
+            <form id="prediction-form" novalidate>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="carrier-code">Airline / Carrier <span class="required" aria-hidden="true">*</span></label>
+                        <select id="carrier-code" name="carrier_code" required aria-describedby="carrier-help carrier-error">
+                            <option value="">Select a carrier...</option>
+                            <option value="UA">United Airlines (UA)</option>
+                            <option value="WN">Southwest Airlines (WN)</option>
+                            <option value="NK">Spirit Airlines (NK)</option>
+                        </select>
+                        <p class="help-text" id="carrier-help">Supported carriers in the historical DEN dataset: UA, WN, or NK.</p>
+                        <p class="field-error" id="carrier-error" aria-live="polite"></p>
+                    </div>
+
+                    <div class="field">
+                        <label for="origin-airport">Origin Airport <span class="required" aria-hidden="true">*</span></label>
+                        <input
+                            id="origin-airport"
+                            name="origin_airport"
+                            type="text"
+                            list="origin-airports"
+                            maxlength="3"
+                            autocomplete="off"
+                            placeholder="e.g. ORD"
+                            required
+                            aria-describedby="origin-help origin-error"
+                        >
+                        <datalist id="origin-airports"></datalist>
+                        <p class="help-text" id="origin-help">3-letter IATA departure airport code (e.g., ORD, LAX, DFW). Must be one of the 126 supported origins.</p>
+                        <p class="field-error" id="origin-error" aria-live="polite"></p>
+                    </div>
+
+                    <div class="field">
+                        <label for="flight-date">Flight Date <span class="required" aria-hidden="true">*</span></label>
+                        <input
+                            id="flight-date"
+                            name="flight_date"
+                            type="date"
+                            required
+                            aria-describedby="date-help date-error"
+                        >
+                        <p class="help-text" id="date-help">Scheduled date of the flight.</p>
+                        <p class="field-error" id="date-error" aria-live="polite"></p>
+                    </div>
+
+                    <div class="field">
+                        <label for="scheduled-arrival-time">Scheduled Arrival Time (DEN) <span class="required" aria-hidden="true">*</span></label>
+                        <input
+                            id="scheduled-arrival-time"
+                            name="scheduled_arrival_time"
+                            type="time"
+                            required
+                            aria-describedby="time-help time-error"
+                        >
+                        <p class="help-text" id="time-help">Scheduled local arrival time at Denver International Airport.</p>
+                        <p class="field-error" id="time-error" aria-live="polite"></p>
+                    </div>
+                </div>
+
+                <div class="field field-full">
+                    <label for="destination-airport">Arrival Airport</label>
+                    <input
+                        id="destination-airport"
+                        name="destination_airport"
+                        type="text"
+                        value="DEN — Denver International Airport (Fixed)"
+                        readonly
+                        aria-describedby="dest-help"
+                    >
+                    <p class="help-text" id="dest-help">Predictions are scoped exclusively to arrivals at DEN.</p>
+                </div>
+
+                <div class="form-actions">
+                    <button id="submit-btn" type="submit">Predict Delay</button>
+                </div>
+            </form>
+        </section>
+
+        <section id="result-area" class="card result-area" aria-live="polite" hidden>
+            <div id="loading-state" class="status-box loading-box" hidden>
+                <span class="spinner" aria-hidden="true"></span>
+                <span>Estimating delay likelihood...</span>
+            </div>
+
+            <div id="error-state" class="status-box error-box" role="alert" hidden>
+                <strong>Unable to complete prediction</strong>
+                <p id="error-message"></p>
+                <p class="error-hint">Your entered flight details have been kept above so you can adjust or retry.</p>
+            </div>
+
+            <div id="success-state" class="status-box success-box" hidden>
+                <h2>Prediction Result</h2>
+                <div class="prediction-headline">
+                    <span id="prediction-value" class="prediction-value"></span>
+                    <span id="prediction-badge" class="prediction-badge"></span>
+                </div>
+                <p id="prediction-summary" class="prediction-summary"></p>
+                <p class="result-scope-note">Historical pattern estimate only — not a live flight status update.</p>
+            </div>
+        </section>
+    </main>
 
     <script src="./js/requests.js"></script>
 </body>

@@ -8,5 +8,12 @@ CORS(app)
 def hello():
     return jsonify({"message": "Hello from Python backend!"})
 
+@app.route('/api/predict', methods=['POST'])
+def predict():
+    return jsonify({
+        "prediction": "Model integration in progress",
+        "risk_label": "Placeholder"
+    })
+
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=8081)
