@@ -3,22 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DEN Flight Delay Estimator</title>
+    <title>Flight Forecast — DEN Delay Estimator</title>
     <link rel="stylesheet" href="./css/styles.css">
 </head>
 <body>
-    <main class="page">
-        <header class="page-header">
+    <header class="hero">
+        <div class="hero-inner">
+            <div class="hero-badge">
+                <svg class="plane-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+                </svg>
+                <span>KDEN · Arrival Delay Forecast</span>
+            </div>
             <h1>DEN Flight Delay Estimator</h1>
-            <p class="subtitle">Estimate the likelihood that a flight arrives at Denver International Airport (DEN) 15 or more minutes late.</p>
-        </header>
+            <p class="subtitle">Check how likely a flight into Denver (DEN) is to arrive 15+ minutes late.</p>
+        </div>
+    </header>
 
-        <section class="scope-banner" role="note" aria-label="Scope note">
-            <strong>Scope note:</strong> This tool estimates delay likelihood from historical flight and weather patterns. It does not look up or verify live flight status.
-        </section>
-
+    <main class="page">
         <section class="card" aria-labelledby="form-heading">
-            <h2 id="form-heading">Flight Details</h2>
+            <h2 id="form-heading" class="section-title">Flight Details</h2>
 
             <form id="prediction-form" novalidate>
                 <div class="field-grid">
@@ -30,7 +34,7 @@
                             <option value="WN">Southwest Airlines (WN)</option>
                             <option value="NK">Spirit Airlines (NK)</option>
                         </select>
-                        <p class="help-text" id="carrier-help">Supported carriers in the historical DEN dataset: UA, WN, or NK.</p>
+                        <p class="help-text" id="carrier-help">UA, WN, or NK.</p>
                         <p class="field-error" id="carrier-error" aria-live="polite"></p>
                     </div>
 
@@ -48,7 +52,7 @@
                             aria-describedby="origin-help origin-error"
                         >
                         <datalist id="origin-airports"></datalist>
-                        <p class="help-text" id="origin-help">3-letter IATA departure airport code (e.g., ORD, LAX, DFW). Must be one of the 126 supported origins.</p>
+                        <p class="help-text" id="origin-help">3-letter airport code (e.g., ORD, LAX, DFW).</p>
                         <p class="field-error" id="origin-error" aria-live="polite"></p>
                     </div>
 
@@ -59,9 +63,8 @@
                             name="flight_date"
                             type="date"
                             required
-                            aria-describedby="date-help date-error"
+                            aria-describedby="date-error"
                         >
-                        <p class="help-text" id="date-help">Scheduled date of the flight.</p>
                         <p class="field-error" id="date-error" aria-live="polite"></p>
                     </div>
 
@@ -74,7 +77,7 @@
                             required
                             aria-describedby="time-help time-error"
                         >
-                        <p class="help-text" id="time-help">Scheduled local arrival time at Denver International Airport.</p>
+                        <p class="help-text" id="time-help">Local Denver time.</p>
                         <p class="field-error" id="time-error" aria-live="polite"></p>
                     </div>
                 </div>
@@ -85,11 +88,9 @@
                         id="destination-airport"
                         name="destination_airport"
                         type="text"
-                        value="DEN — Denver International Airport (Fixed)"
+                        value="DEN — Denver International Airport"
                         readonly
-                        aria-describedby="dest-help"
                     >
-                    <p class="help-text" id="dest-help">Predictions are scoped exclusively to arrivals at DEN.</p>
                 </div>
 
                 <div class="form-actions">
@@ -101,7 +102,7 @@
         <section id="result-area" class="card result-area" aria-live="polite" hidden>
             <div id="loading-state" class="status-box loading-box" hidden>
                 <span class="spinner" aria-hidden="true"></span>
-                <span>Estimating delay likelihood...</span>
+                <span>Analyzing flight schedule &amp; delay likelihood...</span>
             </div>
 
             <div id="error-state" class="status-box error-box" role="alert" hidden>
@@ -111,13 +112,51 @@
             </div>
 
             <div id="success-state" class="status-box success-box" hidden>
-                <h2>Prediction Result</h2>
-                <div class="prediction-headline">
-                    <span id="prediction-value" class="prediction-value"></span>
+                <div class="result-header">
+                    <h2>Prediction Result</h2>
                     <span id="prediction-badge" class="prediction-badge"></span>
                 </div>
+
+                <div class="route-strip" aria-label="Flight route summary">
+                    <span id="route-origin" class="airport-code">---</span>
+                    <span class="route-track" aria-hidden="true">
+                        <span class="route-line"></span>
+                        <svg class="route-plane" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+                        </svg>
+                        <span class="route-line"></span>
+                    </span>
+                    <span class="airport-code">DEN</span>
+                </div>
+
+                <div class="prediction-headline">
+                    <span id="prediction-value" class="prediction-value"></span>
+                </div>
+
+                <div class="risk-meter" aria-hidden="true">
+                    <div id="risk-meter-fill" class="risk-meter-fill"></div>
+                </div>
+
                 <p id="prediction-summary" class="prediction-summary"></p>
-                <p class="result-scope-note">Historical pattern estimate only — not a live flight status update.</p>
+            </div>
+        </section>
+
+        <section class="card info-card" aria-labelledby="guide-heading">
+            <h2 id="guide-heading">How to Read This</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <h3>% Likelihood</h3>
+                    <p>How often past flights on this airline, route, and time of day arrived late. It's a historical average, not a live flight status.</p>
+                </div>
+                <div class="info-item">
+                    <h3>15+ Minutes</h3>
+                    <p>The DOT standard for a delayed flight: arriving at the gate <strong>15 or more minutes</strong> past schedule.</p>
+                </div>
+            </div>
+            <div class="risk-legend" aria-label="Risk level guide">
+                <span class="legend-item"><span class="dot dot-low"></span><strong>Low Risk:</strong> &lt; 25%</span>
+                <span class="legend-item"><span class="dot dot-moderate"></span><strong>Moderate Risk:</strong> 25% – 49%</span>
+                <span class="legend-item"><span class="dot dot-high"></span><strong>High Risk:</strong> 50%+</span>
             </div>
         </section>
     </main>

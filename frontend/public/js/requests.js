@@ -33,6 +33,8 @@ const errorMessage = document.getElementById('error-message');
 const successState = document.getElementById('success-state');
 const predictionValue = document.getElementById('prediction-value');
 const predictionBadge = document.getElementById('prediction-badge');
+const routeOrigin = document.getElementById('route-origin');
+const riskMeterFill = document.getElementById('risk-meter-fill');
 const predictionSummary = document.getElementById('prediction-summary');
 
 // Populate origin airport datalist with documented dataset codes.
@@ -119,28 +121,45 @@ function showStatus(mode) {
     successState.hidden = mode !== 'success';
 }
 
-function formatRiskLabel(probability) {
-    if (probability >= 0.5) return 'High Risk';
-    if (probability >= 0.25) return 'Moderate Risk';
-    return 'Low Risk';
+function getRiskTier(probability) {
+    if (probability >= 0.5) {
+        return { label: 'High Risk', badgeClass: 'badge-high', barColor: '#dc2626' };
+    }
+    if (probability >= 0.25) {
+        return { label: 'Moderate Risk', badgeClass: 'badge-moderate', barColor: '#d97706' };
+    }
+    return { label: 'Low Risk', badgeClass: 'badge-low', barColor: '#16a34a' };
 }
 
 function renderPrediction(data, payload) {
     const rawProb = data.delay_probability ?? data.probability;
     if (typeof rawProb === 'number' && !Number.isNaN(rawProb)) {
         const pct = Math.round(rawProb * 100);
+        const tier = getRiskTier(rawProb);
         predictionValue.textContent = `${pct}% chance of 15+ min delay`;
-        predictionBadge.textContent = data.risk_label || formatRiskLabel(rawProb);
+        predictionBadge.textContent = data.risk_label || tier.label;
+        predictionBadge.className = `prediction-badge ${tier.badgeClass}`;
+
+        riskMeterFill.style.width = '0%';
+        riskMeterFill.style.backgroundColor = tier.barColor;
+        requestAnimationFrame(() => {
+            riskMeterFill.style.width = `${pct}%`;
+        });
     } else if (data.prediction !== undefined) {
         predictionValue.textContent = String(data.prediction);
         predictionBadge.textContent = data.risk_label || 'Estimate';
+        predictionBadge.className = 'prediction-badge';
+        riskMeterFill.style.width = '0%';
     } else {
         predictionValue.textContent = 'Prediction received';
         predictionBadge.textContent = 'Estimate';
+        predictionBadge.className = 'prediction-badge';
+        riskMeterFill.style.width = '0%';
     }
 
+    routeOrigin.textContent = payload.origin_airport;
     predictionSummary.textContent =
-        `Flight: ${payload.carrier_code} · ${payload.origin_airport} -> DEN · ${payload.flight_date} · Scheduled Arrival ${payload.scheduled_arrival_time}`;
+        `Carrier: ${payload.carrier_code} · Date: ${payload.flight_date} · Scheduled Arrival: ${payload.scheduled_arrival_time} (DEN local)`;
     showStatus('success');
 }
 
@@ -176,11 +195,15 @@ form.addEventListener('submit', async event => {
     submitBtn.textContent = 'Predicting...';
     showStatus('loading');
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+
     try {
         const response = await fetch(API_PREDICT_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(payload),
+            signal: controller.signal
         });
 
         const data = await response.json().catch(() => ({}));
@@ -190,10 +213,14 @@ form.addEventListener('submit', async event => {
 
         renderPrediction(data, payload);
     } catch (err) {
-        // Keep all entered form values intact so the user can retry without retyping.
-        errorMessage.textContent = err.message || 'Unable to connect to the prediction backend.';
+        if (err.name === 'AbortError') {
+            errorMessage.textContent = 'Request timed out after 5 seconds. Please check that the backend is running and try again.';
+        } else {
+            errorMessage.textContent = err.message || 'Unable to connect to the prediction backend.';
+        }
         showStatus('error');
     } finally {
+        clearTimeout(timeoutId);
         submitBtn.disabled = false;
         submitBtn.textContent = 'Predict Delay';
     }
