@@ -248,6 +248,10 @@ button[type="submit"]:disabled {
     to { transform: rotate(360deg); }
 }
 
+[hidden] {
+    display: none !important;
+}
+
 .error-box {
     background: var(--error-bg);
     border: 1px solid var(--error-border);
