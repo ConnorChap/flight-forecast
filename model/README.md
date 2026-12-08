@@ -44,3 +44,21 @@ Build a simple model to predict flight delays using historical flight and weathe
 - Southwest = wn
 - Sprit = Kn
 - 
+
+## Training the model
+From the repo root, with `model/requirements.txt` installed (Python 3.12+):
+
+```
+python model/lib/train.py
+```
+
+This trains a scikit-learn `HistGradientBoostingClassifier` and saves it to `backend/models/model.pkl`.
+
+- **Predicts:** the chance a flight arrives at DEN 15+ minutes late
+- **Inputs:** carrier (UA or WN), origin, month, day of week, arrival hour
+- **Test:** trained on 2022-2024, tested on 2025: AUC 0.694 (0.5 is a coin flip). The saved model is then retrained on all four years.
+
+### Known limitations
+- No weather feature
+- It predicts late arrivals, not cancellations. Some cancelled flights are still counted as on time.
+- Spirit (NK) is left out because it shut down in May 2026.

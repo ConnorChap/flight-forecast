@@ -1,6 +1,6 @@
 const API_PREDICT_URL = 'http://localhost:8081/api/predict';
 
-const ALLOWED_CARRIERS = new Set(['NK', 'UA', 'WN']);
+const ALLOWED_CARRIERS = new Set(['UA', 'WN']);
 
 const ALLOWED_ORIGINS = [
     'ABQ', 'ALB', 'AMA', 'ANC', 'ATL', 'AUS', 'AVL', 'BDL', 'BHM', 'BIL',
@@ -63,7 +63,7 @@ function validateForm() {
         setFieldError(carrierInput, 'carrier-error', 'Please select an airline carrier.');
         firstInvalid = firstInvalid || carrierInput;
     } else if (!ALLOWED_CARRIERS.has(carrier)) {
-        setFieldError(carrierInput, 'carrier-error', 'Carrier must be UA, WN, or NK.');
+        setFieldError(carrierInput, 'carrier-error', 'Carrier must be UA or WN.');
         firstInvalid = firstInvalid || carrierInput;
     } else {
         setFieldError(carrierInput, 'carrier-error', '');
@@ -121,11 +121,12 @@ function showStatus(mode) {
     successState.hidden = mode !== 'success';
 }
 
+// Keep cutoffs in sync with risk label in backend/server/server.py
 function getRiskTier(probability) {
-    if (probability >= 0.5) {
+    if (probability >= 0.3) {
         return { label: 'High Risk', badgeClass: 'badge-high', barColor: '#dc2626' };
     }
-    if (probability >= 0.25) {
+    if (probability >= 0.15) {
         return { label: 'Moderate Risk', badgeClass: 'badge-moderate', barColor: '#d97706' };
     }
     return { label: 'Low Risk', badgeClass: 'badge-low', barColor: '#16a34a' };

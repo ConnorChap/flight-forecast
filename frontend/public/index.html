@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Flight Forecast — DEN Delay Estimator</title>
+    <title>Flight Forecast - DEN Delay Estimator</title>
     <link rel="stylesheet" href="./css/styles.css">
 </head>
 <body>
@@ -16,7 +16,7 @@
                 <span>KDEN · Arrival Delay Forecast</span>
             </div>
             <h1>DEN Flight Delay Estimator</h1>
-            <p class="subtitle">Check how likely a flight into Denver (DEN) is to arrive 15+ minutes late.</p>
+            <p class="subtitle">Predicts how likely a flight into Denver (DEN) is to arrive 15+ minutes late.</p>
         </div>
     </header>
 
@@ -32,9 +32,8 @@
                             <option value="">Select a carrier...</option>
                             <option value="UA">United Airlines (UA)</option>
                             <option value="WN">Southwest Airlines (WN)</option>
-                            <option value="NK">Spirit Airlines (NK)</option>
                         </select>
-                        <p class="help-text" id="carrier-help">UA, WN, or NK.</p>
+                        <p class="help-text" id="carrier-help">UA or WN</p>
                         <p class="field-error" id="carrier-error" aria-live="polite"></p>
                     </div>
 
@@ -52,7 +51,7 @@
                             aria-describedby="origin-help origin-error"
                         >
                         <datalist id="origin-airports"></datalist>
-                        <p class="help-text" id="origin-help">3-letter airport code (e.g., ORD, LAX, DFW).</p>
+                        <p class="help-text" id="origin-help">3-letter airport code (e.g., ORD, LAX, DFW)</p>
                         <p class="field-error" id="origin-error" aria-live="polite"></p>
                     </div>
 
@@ -77,7 +76,7 @@
                             required
                             aria-describedby="time-help time-error"
                         >
-                        <p class="help-text" id="time-help">Local Denver time.</p>
+                        <p class="help-text" id="time-help"> Mountain Time</p>
                         <p class="field-error" id="time-error" aria-live="polite"></p>
                     </div>
                 </div>
@@ -88,7 +87,7 @@
                         id="destination-airport"
                         name="destination_airport"
                         type="text"
-                        value="DEN — Denver International Airport"
+                        value="DEN - Denver International Airport"
                         readonly
                     >
                 </div>
@@ -146,7 +145,7 @@
             <div class="info-grid">
                 <div class="info-item">
                     <h3>% Likelihood</h3>
-                    <p>How often past flights on this airline, route, and time of day arrived late. It's a historical average, not a live flight status.</p>
+                    <p>A model's estimate, based on how past flights by airline, origin, date, and time of day arrived. It doesn't check live flight status or weather.</p>
                 </div>
                 <div class="info-item">
                     <h3>15+ Minutes</h3>
@@ -154,9 +153,9 @@
                 </div>
             </div>
             <div class="risk-legend" aria-label="Risk level guide">
-                <span class="legend-item"><span class="dot dot-low"></span><strong>Low Risk:</strong> &lt; 25%</span>
-                <span class="legend-item"><span class="dot dot-moderate"></span><strong>Moderate Risk:</strong> 25% – 49%</span>
-                <span class="legend-item"><span class="dot dot-high"></span><strong>High Risk:</strong> 50%+</span>
+                <span class="legend-item"><span class="dot dot-low"></span><strong>Low Risk:</strong> &lt; 15%</span>
+                <span class="legend-item"><span class="dot dot-moderate"></span><strong>Moderate Risk:</strong> 15% – 29%</span>
+                <span class="legend-item"><span class="dot dot-high"></span><strong>High Risk:</strong> 30%+</span>
             </div>
         </section>
     </main>
